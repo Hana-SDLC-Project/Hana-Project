@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"> 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page - Terminal Simulator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- التصميم الخارجي الأساسي --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Arial", sans-serif; }
+        :root { 
+            --bg-color: linear-gradient(to right, #6d9091, #516c81);
+            --accent: #00f2ff;
+        }
+        .dark-mode { --bg-color: linear-gradient(to right, #1a2a2a, #0f172a); }
+        
+        body { background: var(--bg-color); min-height: 100vh; transition: 0.5s; color: white; overflow-x: hidden; }
+
+        nav { 
+            width: 90%; margin: 20px auto; background: rgba(255, 255, 255, 0.25); 
+            padding: 15px 30px; border-radius: 15px; display: flex; 
+            justify-content: space-between; align-items: center; backdrop-filter: blur(10px); z-index: 1000; 
+        }
+        nav .logo { font-weight: bold; font-size: 18px; color: white; }
+        nav ul { list-style: none; display: flex; gap: 20px; }
+        nav ul li a { text-decoration: none; color: white; font-size: 15px; padding: 6px 12px; border-radius: 8px; transition: 0.3s; }
+        nav ul li a:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle { background: white; color: #0f172a; border: none; width: 38px; height: 38px; border-radius: 10px; cursor: pointer; }
+
+        .header-section { text-align: center; padding: 50px 20px 30px; }
+        .header-title { color: var(--accent); font-size: 2rem; text-shadow: 0 0 15px var(--accent); margin-bottom: 25px; }
+        .nav-container { display: flex; justify-content: center; gap: 20px; }
+        .nav-btn { 
+            padding: 12px 35px; border-radius: 50px; cursor: pointer; font-weight: bold; 
+            border: 2px solid var(--accent); background: transparent; color: white; transition: 0.4s; 
+        }
+        .nav-btn.active { background: var(--accent); color: #000; box-shadow: 0 0 25px var(--accent); }
+        
+        .content-wrapper { width: 90%; max-width: 1200px; display: none; margin: 0 auto; padding-bottom: 100px; }
+        .content-wrapper.active { display: block; }
+
+        /* --- تنسيقات الجزء النظري (الصور العريضة تحت بعض) --- */
+        .theory-section { margin-top: 40px; text-align: center; }
+        .theory-section h3 { 
+            color: var(--accent); font-size: 1.8rem; margin: 60px 0 30px; 
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.5); border-bottom: 2px solid rgba(255,255,255,0.1);
+            display: inline-block; padding-bottom: 10px;
+        }
+        
+        .vertical-gallery { 
+            display: flex; flex-direction: column; align-items: center; gap: 40px; margin-bottom: 80px;
+        }
+
+        .placeholder-img { 
+            /* التعديل الجديد: العرض أكبر بكثير من الطول */
+            width: 900px; /* حجم كبير جداً وعريض */
+            height: 450px; /* الحفاظ على نفس الطول المعتمد */
+            max-width: 95%; /* لضمان التوافق مع الشاشات الصغيرة */
+            border: 2px dashed var(--accent); border-radius: 20px; 
+            background: rgba(255, 255, 255, 0.05); display: flex; 
+            align-items: center; justify-content: center; color: #888;
+            font-size: 1.2rem; transition: 0.4s;
+        }
+        .placeholder-img:hover { background: rgba(0, 242, 255, 0.1); border-style: solid; box-shadow: 0 0 20px rgba(0, 242, 255, 0.2); }
+
+        /* --- تنسيقات كود المختبر العملي (كودك الأصلي بدون تغيير) --- */
+        .lab-section { 
+            background: #111827; padding: 0px 30px; border-radius: 40px; 
+            margin-bottom: 40px; 
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5); text-align: right; direction: rtl;
+        }
+        .lab-section h2 { text-align: center; color: var(--accent); margin-bottom: 40px; font-size: 2.2rem; }
+        .lab-section h2::after { content: ''; display: block; width: 100px; height: 4px; background: var(--accent); margin: 15px auto; border-radius: 2px; }
+        .preview-area { min-height: 50px; border: 2px solid #1e293b; display: flex; background: #000; margin: 30px 0; border-radius: 25px; padding: 30px; perspective: 1500px; direction: ltr; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .lab-img { width: 210px; height: 190px; border: 2px solid var(--accent); border-radius: 12px; object-fit: cover; transition: 0.8s; background: #334155; }
+        .view-btn { padding: 5px 12px; font-size: 0.75rem; background: rgba(0, 242, 255, 0.1); margin-top: 8px; border-radius: 5px; color: var(--accent); border: 1px solid var(--accent); cursor: pointer; }
+        .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+        .controls button { padding: 12px 22px; background: #1e293b; border: 1px solid var(--accent); color: white; border-radius: 10px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .vs-code { background: #1e1e1e; padding: 30px; border-radius: 15px; font-family: 'Consolas', monospace; border-left: 8px solid var(--accent); text-align: left; direction: ltr; line-height: 1.7; color: #d4d4d4; font-size: 15px; }
+        .keyword { color: #569cd6; } .prop { color: #9cdcfe; } .val { color: #ce9178; }
+        .tag-ref { display: block; text-align: center; margin-top: 20px; color: #facc15; font-weight: bold; }
+        .cube-container { width: 150px; height: 150px; position: relative; transform-style: preserve-3d; transition: 1.2s; margin: auto; }
+        .cube-face { position: absolute; width: 150px; height: 150px; border: 2px solid var(--accent); background: rgba(0, 242, 255, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: bold; text-align: center; color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+        .front { transform: translateZ(75px); } .back { transform: rotateY(180deg) translateZ(75px); } .right { transform: rotateY(90deg) translateZ(75px); } .left { transform: rotateY(-90deg) translateZ(75px); } .top { transform: rotateX(90deg) translateZ(75px); } .bottom { transform: rotateX(-90deg) translateZ(75px); }
+        #zoom-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(10px); cursor: zoom-out; }
+        #zoom-overlay img { max-width: 80%; border: 3px solid var(--accent); border-radius: 20px; }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">🌐 Web Project</div>
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Skills development</a></li>
+        </ul>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeBtn"><i class="fas fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <div id="zoom-overlay" onclick="this.style.display='none'"><img id="zoomed-img" src=""></div>
+
+    <div class="header-section">
+        <div class="header-title">💠 برمجة الواجهه الأماميه (2)</div>
+        <div class="nav-container">
+            <button class="nav-btn active" id="btnTheory" onclick="toggleTab('theory')">📖 Theory Section</button>
+            <button class="nav-btn" id="btnPractice" onclick="toggleTab('practice')">⚡ Practice Lab</button>
+        </div>
+    </div>
+
+    <div id="theoryContent" class="content-wrapper active">
+        <div class="theory-section">
+            
+            <h3>CSS Selectors, Inheritance, and Layout Basics</h3>
+            <div class="vertical-gallery">
+                <div class="placeholder-img">Wide Image 1 (900x450)</div>
+                <div class="placeholder-img">Wide Image 2 (900x450)</div>
+                <div class="placeholder-img">Wide Image 3 (900x450)</div>
+                <div class="placeholder-img">Wide Image 4 (900x450)</div>
+                <div class="placeholder-img">Wide Image 5 (900x450)</div>
+            </div>
+
+            <h3>Linking CSS to HTML</h3>
+            <div class="vertical-gallery">
+                <div class="placeholder-img">Wide Image 1 (900x450)</div>
+                <div class="placeholder-img">Wide Image 2 (900x450)</div>
+                <div class="placeholder-img">Wide Image 3 (900x450)</div>
+                <div class="placeholder-img">Wide Image 4 (900x450)</div>
+                <div class="placeholder-img">Wide Image 5 (900x450)</div>
+            </div>
+
+            <h3>Future Theoretical Content Placeholder</h3>
+            <div class="vertical-gallery">
+                <div class="placeholder-img"><img src="hno.jpg">Wide Image 1 (900x450)</div>
+                <div class="placeholder-img">Wide Image 2 (900x450)</div>
+                <div class="placeholder-img">Wide Image 3 (900x450)</div>
+                <div class="placeholder-img">Wide Image 4 (900x450)</div>
+                <div class="placeholder-img">Wide Image 5 (900x450)</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="practiceContent" class="content-wrapper">
+        <div class="lab-section">
+            <h2>1. مهندس التخطيط الذكي (Flexbox)</h2>
+            <div class="preview-area">
+                <div id="flex-zone" style="display: flex; gap: 20px; width: 100%; justify-content: center; transition: 0.5s;">
+                    <div style="text-align: center;"><img src="hno.jpg" class="lab-img" id="img1"><br><button class="view-btn" onclick="zoomImg('img1')">عرض</button></div>
+                    <div style="text-align: center;"><img src="https://via.placeholder.com/150x190?text=2" class="lab-img" id="img2"><br><button class="view-btn" onclick="zoomImg('img2')">عرض</button></div>
+                    <div style="text-align: center;"><img src="https://via.placeholder.com/150x190?text=3" class="lab-img" id="img3"><br><button class="view-btn" onclick="zoomImg('img3')">عرض</button></div>
+                </div>
+            </div>
+            <div class="controls">
+                <button onclick="updateFlex('row', 'center')">توزيع أفقي</button>
+                <button onclick="updateFlex('column', 'center')">توزيع عمودي</button>
+                <button onclick="updateFlex('row', 'space-between')">توزيع الأطراف</button>
+                <button onclick="updateFlex('row', 'space-around')">توزيع متوازن</button>
+                <button onclick="updateFlex('row-reverse', 'center')">عكس الاتجاه</button>
+            </div>
+            <div class="vs-code">
+                <span class="keyword">.flex-container</span> { <br>
+                &nbsp;&nbsp;<span class="prop">display</span>: <span class="val">flex</span>; <br>
+                &nbsp;&nbsp;<span class="prop">flex-direction</span>: <span class="val" id="fd-val">row</span>; <br>
+                &nbsp;&nbsp;<span class="prop">justify-content</span>: <span class="val" id="jc-val">center</span>; <br>
+                }
+            </div>
+            <span class="tag-ref">المرجع العلمي: تشابتر 4</span>
+        </div>
+
+        <div class="lab-section">
+            <h2>2. المختبر الثلاثي الأبعاد (6 صور)</h2>
+            <div class="preview-area">
+                <div style="text-align: center;"><img src="https://via.placeholder.com/140x180?text=A" class="lab-img target-3d" id="t1"><br><button class="view-btn" onclick="zoomImg('t1')">عرض</button></div>
+                <div style="text-align: center;"><img src="https://via.placeholder.com/140x180?text=B" class="lab-img target-3d" id="t2"><br><button class="view-btn" onclick="zoomImg('t2')">عرض</button></div>
+                <div style="text-align: center;"><img src="https://via.placeholder.com/140x180?text=C" class="lab-img target-3d" id="t3"><br><button class="view-btn" onclick="zoomImg('t3')">عرض</button></div>
+                <div style="text-align: center;"><img src="https://via.placeholder.com/140x180?text=D" class="lab-img target-3d" id="t4"><br><button class="view-btn" onclick="zoomImg('t4')">عرض</button></div>
+                <div style="text-align: center;"><img src="https://via.placeholder.com/140x180?text=E" class="lab-img target-3d" id="t5"><br><button class="view-btn" onclick="zoomImg('t5')">عرض</button></div>
+                <div style="text-align: center;"><img src="https://via.placeholder.com/140x180?text=F" class="lab-img target-3d" id="t6"><br><button class="view-btn" onclick="zoomImg('t6')">عرض</button></div>
+            </div>
+            <div class="controls">
+                <button onclick="apply3DMulti('rotateY(180deg)')">قلب مرآتي</button>
+                <button onclick="apply3DMulti('rotateX(180deg)')">شقلبة رأسية</button>
+                <button onclick="apply3DMulti('rotateZ(45deg) scale(0.8)')">دوران مائل</button>
+                <button onclick="apply3DMulti('brightness(0.5)')">إظلام الفلتر</button>
+                <button onclick="apply3DMulti('none')">تصفير</button>
+            </div>
+            <div class="vs-code">
+                <span class="keyword">.3d-gallery</span> { <br>
+                &nbsp;&nbsp;<span class="prop">transform</span>: <span class="val" id="val-3d">none</span>; <br>
+                &nbsp;&nbsp;<span class="prop">transition</span>: <span class="val">0.8s ease</span>; <br>
+                }
+            </div>
+            <span class="tag-ref">المرجع العلمي: تشابتر 5</span>
+        </div>
+
+        <div class="lab-section">
+            <h2>3. التجربة الختامية: الفضاء الثلاثي (The 3D Space)</h2>
+            <div class="preview-area">
+                <div class="cube-container" id="cube">
+                    <div class="cube-face front">الواجهة الأمامية 2</div>
+                    <div class="cube-face back">الواجهة الأمامية 2</div>
+                    <div class="cube-face right">الواجهة الأمامية 2</div>
+                    <div class="cube-face left">الواجهة الأمامية 2</div>
+                    <div class="cube-face top">الواجهة الأمامية 2</div>
+                    <div class="cube-face bottom">الواجهة الأمامية 2</div>
+                </div>
+            </div>
+            <div class="controls">
+                <button onclick="rotateCube('rotateY(45deg) rotateX(45deg)')">زاوية 45°</button>
+                <button onclick="rotateCube('rotateY(180deg)')">عرض الخلف</button>
+                <button onclick="rotateCube('rotateX(-90deg)')">عرض السقف</button>
+                <button onclick="rotateCube('rotateY(360deg) rotateX(360deg)')">دورة كاملة</button>
+                <button style="background: #ef4444; border-color: #ef4444;" onclick="testSingleton()">Create DB Instance</button>
+            </div>
+            <div id="singleton-msg" style="margin-top: 15px; font-weight: bold; color: #ff4d4d; min-height: 24px; text-align: center;"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTab(mode) {
+            document.getElementById('theoryContent').style.display = (mode === 'theory') ? 'block' : 'none';
+            document.getElementById('practiceContent').style.display = (mode === 'practice') ? 'block' : 'none';
+            document.getElementById('btnTheory').classList.toggle('active', mode === 'theory');
+            document.getElementById('btnPractice').classList.toggle('active', mode === 'practice');
+        }
+        document.getElementById('themeBtn').addEventListener('click', () => { document.body.classList.toggle('dark-mode'); });
+        function zoomImg(id) { document.getElementById('zoomed-img').src = document.getElementById(id).src; document.getElementById('zoom-overlay').style.display = 'flex'; }
+        function updateFlex(dir, jc) { const zone = document.getElementById('flex-zone'); zone.style.flexDirection = dir; zone.style.justifyContent = jc; document.getElementById('fd-val').innerText = dir; document.getElementById('jc-val').innerText = jc; }
+        function apply3DMulti(val) { const imgs = document.querySelectorAll('.target-3d'); imgs.forEach(img => { if(val.includes('brightness')) img.style.filter = val; else { img.style.transform = val; img.style.filter = 'none'; } }); document.getElementById('val-3d').innerText = val; }
+        function rotateCube(val) { document.getElementById('cube').style.transform = val; }
+        let dbCount = 0;
+        function testSingleton() { dbCount++; const msg = document.getElementById('singleton-msg'); if(dbCount === 1) { msg.style.color = "#3eff8b"; msg.innerText = "✅ Success: Instance #1 created."; } else { msg.style.color = "#ff4d4d"; msg.innerText = "❌ DAMAGE: Singleton Violated! Multiple instances cause Memory Leaks."; } }
+    </script>
+</body>
+</html>
